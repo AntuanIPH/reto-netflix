@@ -2,12 +2,15 @@ import streamlit as st
 import pandas as pd
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
+from google.oauth2 import service_account
 from sqlalchemy import text
 
 
 # Conexiones
 
-db = firestore.Client.from_service_account_json("keys.json")
+firebase_creds = dict(st.secrets["firebase"])
+credentials = service_account.Credentials.from_service_account_info(firebase_creds)
+db = firestore.Client(credentials=credentials, project=firebase_creds["project_id"])
 movies_col = db.collection("movies")
 
 pg_conn = st.connection("postgresql", type="sql")
